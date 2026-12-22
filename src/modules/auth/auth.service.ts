@@ -1,7 +1,21 @@
 import bcrypt from "bcryptjs";
+import { env } from "../../config/env";
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
 import { signAdminToken } from "../../utils/jwt";
+
+export const ensureAdmin = async () => {
+  const hashedPassword = await bcrypt.hash(env.adminPassword, 12);
+
+  await prisma.admin.upsert({
+    where: { phoneNumber: env.adminPhone },
+    update: {},
+    create: {
+      phoneNumber: env.adminPhone,
+      password: hashedPassword,
+    },
+  });
+};
 
 type LoginInput = {
   phoneNumber: string;

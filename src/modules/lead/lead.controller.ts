@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { ApiError } from "../../utils/ApiError";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { createLead, deleteLead, listLeads } from "./lead.service";
@@ -31,7 +32,13 @@ export const getLeads = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const removeLead = catchAsync(async (req: Request, res: Response) => {
-  const lead = await deleteLead(req.params.id);
+  const id = req.params.id;
+
+  if (typeof id !== "string") {
+    throw new ApiError(400, "Lead id must be valid");
+  }
+
+  const lead = await deleteLead(id);
 
   sendResponse(res, {
     statusCode: 200,
